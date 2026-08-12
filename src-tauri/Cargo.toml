@@ -1,0 +1,23 @@
+# 주의: 이 크레이트의 첫 컴파일은 Windows(native)에서 `npm run tauri dev` 때 이뤄진다.
+# Rust(rustup) + WebView2 필요. Linux/WSL 빌드는 webkit2gtk 시스템 의존성이 있어야 한다.
+[package]
+name = "mudfish-route-picker"
+version = "0.1.0"
+description = "미꾸라지 지역 프로필 스위처 (비공식)"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/1nsidewill/mudfish-route-picker"
+
+[lib]
+name = "mudfish_route_picker_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-http = "2"          # webview → Rust 경유 HTTP (CORS 우회)
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.32"                 # CS2 프로세스 감지 (주입 없음, OS 조회만)

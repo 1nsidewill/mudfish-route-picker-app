@@ -1,0 +1,57 @@
+# 태그(v*)를 밀면 Windows 러너에서 Tauri exe를 빌드해 GitHub Release에 첨부한다.
+# 배포는 public repo(mudfish-route-picker-app)에서 — 이 워크플로는 양쪽 repo에 동일하게 둔다.
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch: {} # 수동 실행도 허용
+
+permissions:
+  contents: write # 릴리스 생성/업로드
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend deps
+        run: npm ci
+
+      - name: Frontend checks
+        run: |
+          npx tsc --noEmit
+          npx vitest run
+
+      - name: Build Tauri app + NSIS installer
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'Mudfish Route Picker ${{ github.ref_name }}'
+          releaseBody: |
+            ## 미꾸라지 지역 프로필 스위처 (베타)
+
+            **설치**: 아래 `*-setup.exe` 받아서 실행.
+            코드 서명이 없어 SmartScreen 경고가 뜹니다 — "추가 정보 → 실행"으로 진행하세요.
+
+            **필요한 것**: 미꾸라지(Mudfish) 설치 + 로그인. 계정·크레딧은 본인 것 사용.
+
+            **비공식 도구** — Mudfish/FACEIT/Valve와 무관. 모든 데이터는 내 PC 안에만 저장됩니다.
+            문제가 있으면 앱 하단 "문제 신고" 버튼으로 알려주세요.
+          releaseDraft: true
+          prerelease: ${{ contains(github.ref_name, 'beta') }}

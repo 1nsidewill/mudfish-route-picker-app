@@ -1,0 +1,35 @@
+# ── 절대 커밋 금지: 원본 캡처에는 세션 쿠키/토큰/공인 IP가 들어있다 ──
+# 디렉토리 자체는 남긴다 (clone 직후 HAR 저장 위치가 있어야 하므로)
+captures/*
+!captures/.gitkeep
+*.har
+*.raw.json
+
+# 시크릿
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 로컬 상태 (정의는 git 안, 상태는 git 밖)
+data/
+*.sqlite
+*.sqlite-journal
+*.db
+
+# 빌드 산출물
+node_modules/
+dist/
+build/
+target/
+src-tauri/target/
+src-tauri/gen/
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
